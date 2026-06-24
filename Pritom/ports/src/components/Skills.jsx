@@ -49,6 +49,11 @@ const skills = [
     color: '#007ACC',
     logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg',
   },
+  {
+    name: 'Webflow',
+    color: '#4353FF',
+    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/webflow/webflow-original.svg',
+  },
 ]
 
 export default function Skills() {

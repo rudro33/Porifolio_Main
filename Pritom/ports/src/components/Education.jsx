@@ -2,7 +2,7 @@ import { useInView } from '../hooks'
 
 const educationData = [
   {
-    degree: 'Diploma in Engineer',
+    degree: 'Diploma in Engineering',
     institution: 'Cumilla Polytechnic Institute',
     period: '2022 -- 2026',
     description: 'Focusing on algorithms, web development . Active member of the polytechnic (High Tech Club)',

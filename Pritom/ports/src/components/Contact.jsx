@@ -70,7 +70,7 @@ export default function Contact() {
             </div>
 
             {/* Social icons with hover glow */}
-            <div className="flex items-center gap-3 mt-2">
+            <div className="flex items-center justify-center md:justify-start gap-3 mt-2">
               {socials.map((social) => (
                 <a
                   key={social.label}

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useActiveSection, useDarkMode } from '../hooks'
 import { MenuIcon, CloseIcon, SunIcon, MoonIcon } from './Icons'
 import Logo from "../assets/letter-p.png"
-import Cv from "../assets/Pritom_CV.pdf"
+import Cv from "../assets/Pritom_Cv.pdf"
 
 const navLinks = [
   { id: 'hero', label: 'Home' },
@@ -83,13 +83,13 @@ export default function Navbar() {
           </ul>
 
           {/* Dark Mode Toggle */}
-          <button
+          {/* <button
             onClick={toggleDark}
             className="ml-3 p-2 rounded-lg text-content-secondary hover:text-accent hover:bg-accent-muted transition-all duration-200"
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             {isDark ? <SunIcon className="w-4 h-4" /> : <MoonIcon className="w-4 h-4" />}
-          </button>
+          </button> */}
 
           {/* Resume Button */}
           <a
@@ -104,13 +104,13 @@ export default function Navbar() {
 
         {/* Mobile Menu + Dark Mode */}
         <div className="flex md:hidden items-center gap-2">
-          <button
+          {/* <button
             onClick={toggleDark}
             className="p-2 rounded-lg text-content-secondary hover:text-accent transition-colors"
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             {isDark ? <SunIcon className="w-4 h-4" /> : <MoonIcon className="w-4 h-4" />}
-          </button>
+          </button> */}
           <button
             className="p-2 rounded-lg text-content-secondary hover:text-content transition-colors"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -145,7 +145,7 @@ export default function Navbar() {
             {/* Resume in Mobile Menu */}
             <li>
               <a
-                href="/Pritom_CV.pdf"
+                href={Cv}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block px-4 py-3 rounded-lg text-sm font-medium text-content-secondary hover:text-content hover:bg-surface-elevated dark:hover:bg-surface-tertiary"
