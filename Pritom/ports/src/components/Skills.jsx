@@ -1,111 +1,165 @@
-import { useInView } from '../hooks'
-import Git from "../assets/github.png"
-import Boot from "../assets/bootstrap.png"
-
+import { useEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { 
+  SiJavascript, SiTailwindcss, SiDaisyui, SiWebflow 
+} from 'react-icons/si'
+import { FaHtml5, FaCss3Alt, FaReact } from 'react-icons/fa'
+import { DiPhotoshop, DiIllustrator } from 'react-icons/di'
 
 const skills = [
-  {
-    name: 'React',
-    color: '#61DAFB',
-    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg',
-  },
-  {
-    name: 'JavaScript',
-    color: '#F7DF1E',
-    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg',
-  },
-  {
-    name: 'HTML5',
-    color: '#E34F26',
-    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg',
-  },
-  {
-    name: 'CSS3',
-    color: '#1572B6',
-    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg',
-  },
-  {
-    name: 'Tailwind CSS',
-    color: '#06B6D4',
-    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg',
-  },
-  {
-    name: 'Git',
-    color: '#F05032',
-    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg',
-  },
-  {
-    name: 'GitHub',
-    color: '#339933',
-    logo: Git,
-  },
-  {
-    name: 'Bootstrap',
-    color: '#3776AB',
-    logo: Boot,
-  },
-  {
-    name: 'VS Code',
-    color: '#007ACC',
-    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg',
-  },
-  {
-    name: 'Webflow',
-    color: '#4353FF',
-    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/webflow/webflow-original.svg',
-  },
+  { name: 'HTML', icon: FaHtml5, color: '#E34F26' },
+  { name: 'CSS', icon: FaCss3Alt, color: '#1572B6' },
+  { name: 'JavaScript', icon: SiJavascript, color: '#F7DF1E' },
+  { name: 'React', icon: FaReact, color: '#61DAFB' },
+  { name: 'Tailwind CSS', icon: SiTailwindcss, color: '#06B6D4' },
+  { name: 'DaisyUI', icon: SiDaisyui, color: '#4D2DBB' },
+  { name: 'Photoshop', icon: DiPhotoshop, color: '#31A8FF' },
+  { name: 'Illustrator', icon: DiIllustrator, color: '#FF9A00' },
+  { name: 'Webflow', icon: SiWebflow, color: '#4353FF' },
 ]
 
 export default function Skills() {
-  const [ref, isInView] = useInView()
+  const sectionRef = useRef(null)
+  const circleRef = useRef(null)
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Header reveal
+      gsap.fromTo('.skills-reveal',
+        { y: 40, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          ease: "power3.out",
+          stagger: 0.1,
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 75%",
+            toggleActions: "play none none none"
+          }
+        }
+      )
+
+      // Skills cards staggered scale-up
+      gsap.fromTo('.skill-grid-cell',
+        { opacity: 0, scale: 0.95, y: 30 },
+        {
+          opacity: 1,
+          scale: 1,
+          y: 0,
+          duration: 0.8,
+          ease: "power2.out",
+          stagger: 0.05,
+          scrollTrigger: {
+            trigger: '.skills-grid-container',
+            start: "top 80%",
+            toggleActions: "play none none none"
+          }
+        }
+      )
+
+      // Circle marker animation
+      gsap.fromTo(circleRef.current,
+        { scale: 0, opacity: 0 },
+        {
+          scale: 1,
+          opacity: 1,
+          duration: 0.8,
+          ease: "back.out(1.8)",
+          scrollTrigger: {
+            trigger: '.skills-grid-container',
+            start: "top 80%",
+            toggleActions: "play none none none"
+          }
+        }
+      )
+    }, sectionRef)
+
+    return () => ctx.revert()
+  }, [])
 
   return (
-    <section id="skills" className="py-24 md:py-32 px-6 bg-surface-secondary dark:bg-surface-secondary">
-      <div
-        ref={ref}
-        className={`max-w-5xl mx-auto transition-all duration-700 ${isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-      >
-        <div className="text-center">
-          <span className="text-accent font-mono text-sm tracking-wider uppercase">Skills</span>
-          <h2 className="mt-3 text-3xl md:text-4xl font-bold text-content tracking-tight text-balance">
-            Technologies I Work With
+    <section 
+      id="skills" 
+      ref={sectionRef}
+      className="relative py-24 md:py-36 px-6 md:px-12 bg-[#FAF9F5] text-[#0A0A0A] bg-grain border-t border-[#D1CFCA] overflow-hidden"
+    >
+      {/* Grid Lines */}
+      <div className="absolute inset-0 pointer-events-none hidden md:block" aria-hidden="true">
+        <div className="absolute left-[25%] top-0 bottom-0 w-[1px] bg-[#D1CFCA]" />
+        <div className="absolute left-[50%] top-0 bottom-0 w-[1px] bg-[#D1CFCA]" />
+        <div className="absolute left-[75%] top-0 bottom-0 w-[1px] bg-[#D1CFCA]" />
+      </div>
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        
+        {/* Section Header */}
+        <div className="mb-20 text-center md:text-left">
+          <span className="text-[10px] font-mono tracking-widest text-[#E55B4C] font-bold block mb-4 uppercase skills-reveal">
+            02 / SKILLSET
+          </span>
+          <h2 className="text-5xl sm:text-6xl font-editorial font-bold tracking-tight text-[#0A0A0A] uppercase skills-reveal">
+            TECHNICAL EXPERTISE
           </h2>
-          <div className="mt-4 mx-auto w-16 h-0.5 bg-accent/40 rounded-full" aria-hidden="true" />
+          <p className="mt-4 text-sm sm:text-base text-gray-500 max-w-xl font-sans font-light leading-relaxed skills-reveal">
+            A structured layout of my primary tools, languages, and frameworks. Bridging clean frontend logic with visual design mastery.
+          </p>
         </div>
 
-        <div className="mt-16 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-6">
-          {skills.map((skill, idx) => (
-            <div
-              key={skill.name}
-              className={`group relative flex flex-col items-center gap-4 p-6 rounded-2xl border border-border bg-surface/50 dark:bg-surface/50 backdrop-blur-sm transition-all duration-300 hover:border-accent/30 hover:-translate-y-1 hover:shadow-xl cursor-default ${
-                isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-              }`}
-              style={{
-                transitionDelay: `${idx * 80}ms`,
-              }}
-            >
-              {/* Hover glow background */}
-              <div
-                className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                style={{ boxShadow: `0 0 40px ${skill.color}15, inset 0 0 40px ${skill.color}08` }}
-                aria-hidden="true"
-              />
+        {/* Skills Grid - 3x3 layout on desktop, responsive on mobile */}
+        <div className="skills-grid-container relative border border-[#D1CFCA] bg-[#FAF9F5]">
+          
+          {/* Overlapping Coral Circle on a grid junction */}
+          <div 
+            ref={circleRef}
+            className="grid-circle absolute right-0 top-1/3 translate-x-1/2 -translate-y-1/2 hidden md:block"
+            aria-hidden="true"
+          />
+          
+          <div className="absolute -top-12 right-6 signature-overlay text-4xl select-none font-script opacity-80 text-[#E55B4C]">
+            Creative Toolset
+          </div>
 
-              <div className="relative w-14 h-14 flex items-center justify-center">
-                <img
-                  src={skill.logo}
-                  alt={`${skill.name} logo`}
-                  className="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-110"
-                  crossOrigin="anonymous"
-                />
-              </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 divide-y divide-x divide-[#D1CFCA]">
+            {skills.map((skill, index) => {
+              const Icon = skill.icon
+              const padIndex = String(index + 1).padStart(2, '0')
+              return (
+                <div 
+                  key={skill.name}
+                  className="skill-grid-cell group relative p-8 md:p-12 flex flex-col justify-between items-start aspect-square hover:bg-[#F3F2EE] transition-colors duration-500"
+                >
+                  {/* Top: cell index */}
+                  <div className="w-full flex justify-between items-center text-[10px] font-mono text-gray-400">
+                    <span>{padIndex} / SKILL</span>
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 font-bold" style={{ color: skill.color }}>
+                      ✦ ACTIVE
+                    </span>
+                  </div>
 
-              <span className="relative text-sm font-medium text-content-secondary group-hover:text-content transition-colors duration-300">
-                {skill.name}
-              </span>
-            </div>
-          ))}
+                  {/* Center: Brand Icon */}
+                  <div className="my-auto flex flex-col items-start gap-4">
+                    <div className="text-4xl text-gray-400 group-hover:text-[var(--hover-color)] transition-all duration-500 transform group-hover:scale-110 group-hover:rotate-6" style={{ '--hover-color': skill.color }}>
+                      <Icon className="w-12 h-12 grayscale group-hover:grayscale-0 transition-all duration-500" />
+                    </div>
+                  </div>
+
+                  {/* Bottom: Skill Name */}
+                  <div className="w-full flex justify-between items-end">
+                    <h3 className="font-editorial font-bold text-lg sm:text-2xl uppercase tracking-wider text-[#0A0A0A] group-hover:text-[#E55B4C] transition-colors">
+                      {skill.name}
+                    </h3>
+                    <span className="text-[10px] font-mono text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                      // TOOL
+                    </span>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </div>
+
       </div>
     </section>
   )

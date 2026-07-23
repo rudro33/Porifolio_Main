@@ -1,11 +1,13 @@
-import { useState, useEffect } from 'react'
-import { useActiveSection, useDarkMode } from '../hooks'
-import { MenuIcon, CloseIcon, SunIcon, MoonIcon } from './Icons'
+import { useState, useEffect, useRef } from 'react'
+import { useActiveSection } from '../hooks'
+import { MenuIcon, CloseIcon } from './Icons'
 import Logo from "../assets/letter-p.png"
 import Cv from "../assets/Pritom_Cv.pdf"
+import gsap from 'gsap'
 
 const navLinks = [
   { id: 'hero', label: 'Home' },
+  { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
   { id: 'education', label: 'Education' },
   { id: 'projects', label: 'Projects' },
@@ -16,14 +18,21 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const activeSection = useActiveSection()
-  const [isDark, toggleDark] = useDarkMode()
+  
+  const headerRef = useRef(null)
+  const logoRef = useRef(null)
+  const menuItemsRef = useRef([])
+  const resumeRef = useRef(null)
+  const activeBackdropRef = useRef(null)
 
+  // Scroll listener for background color change
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  // Handle mobile scroll freeze
   useEffect(() => {
     if (mobileOpen) {
       document.body.style.overflow = 'hidden'
@@ -33,47 +42,167 @@ export default function Navbar() {
     return () => { document.body.style.overflow = '' }
   }, [mobileOpen])
 
+  // Entrance animation on load
+  useEffect(() => {
+    const onLoaded = () => {
+      const tl = gsap.timeline()
+      
+      tl.fromTo(headerRef.current, 
+        { y: -100, opacity: 0 },
+        { y: 0, opacity: 1, duration: 1.2, ease: "power4.out" }
+      )
+      
+      tl.fromTo(logoRef.current,
+        { scale: 0.5, rotate: -45, opacity: 0 },
+        { scale: 1, rotate: 0, opacity: 1, duration: 0.8, ease: "back.out(1.7)" },
+        "-=0.7"
+      )
+      
+      tl.fromTo(menuItemsRef.current.filter(Boolean),
+        { y: -15, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.6, ease: "power3.out", stagger: 0.08 },
+        "-=0.5"
+      )
+      
+      tl.fromTo(resumeRef.current,
+        { scale: 0.8, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(1.5)" },
+        "-=0.3"
+      )
+    }
+
+    // Trigger if portfolio already loaded or listen to the event
+    window.addEventListener('portfolio-loaded', onLoaded)
+    return () => window.removeEventListener('portfolio-loaded', onLoaded)
+  }, [])
+
+  // Magnetic hover effect
+  useEffect(() => {
+    const elements = document.querySelectorAll('.magnetic-item')
+    const matches = Array.from(elements)
+
+    const mouseMoves = matches.map((element) => {
+      const onMouseMove = (e) => {
+        const rect = element.getBoundingClientRect()
+        const x = e.clientX - rect.left - rect.width / 2
+        const y = e.clientY - rect.top - rect.height / 2
+        
+        gsap.to(element, {
+          x: x * 0.35,
+          y: y * 0.35,
+          scale: 1.05,
+          duration: 0.3,
+          ease: "power2.out"
+        })
+      }
+
+      const onMouseLeave = () => {
+        gsap.to(element, {
+          x: 0,
+          y: 0,
+          scale: 1,
+          duration: 0.5,
+          ease: "elastic.out(1.2, 0.4)"
+        })
+      }
+
+      element.addEventListener('mousemove', onMouseMove)
+      element.addEventListener('mouseleave', onMouseLeave)
+
+      return { element, onMouseMove, onMouseLeave }
+    })
+
+    return () => {
+      mouseMoves.forEach(({ element, onMouseMove, onMouseLeave }) => {
+        element.removeEventListener('mousemove', onMouseMove)
+        element.removeEventListener('mouseleave', onMouseLeave)
+      })
+    }
+  }, [])
+
+  // Smooth slide backdrop to the active link
+  useEffect(() => {
+    const activeIndex = navLinks.findIndex(link => link.id === activeSection)
+    if (activeIndex !== -1 && menuItemsRef.current[activeIndex]) {
+      const activeLinkEl = menuItemsRef.current[activeIndex]
+      const containerEl = activeLinkEl.parentElement
+      
+      if (activeBackdropRef.current && containerEl) {
+        const linkRect = activeLinkEl.getBoundingClientRect()
+        const containerRect = containerEl.getBoundingClientRect()
+        
+        const leftOffset = linkRect.left - containerRect.left
+        const width = linkRect.width
+
+        gsap.to(activeBackdropRef.current, {
+          left: leftOffset,
+          width: width,
+          opacity: 1,
+          duration: 0.45,
+          ease: "power3.out"
+        })
+      }
+    } else if (activeBackdropRef.current) {
+      gsap.to(activeBackdropRef.current, {
+        opacity: 0,
+        duration: 0.3
+      })
+    }
+  }, [activeSection])
+
   const handleClick = (id) => {
     setMobileOpen(false)
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    const element = document.getElementById(id)
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' })
+    }
   }
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      ref={headerRef}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 opacity-0 ${
         scrolled
-          ? 'bg-surface/80 dark:bg-surface/80 backdrop-blur-xl shadow-lg shadow-black/10 border-b border-border'
-          : 'bg-transparent'
+          ? 'bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#D1CFCA] py-3'
+          : 'bg-[#FAF9F5] border-b border-[#D1CFCA] py-4'
       }`}
       role="banner"
     >
-      <nav className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between" aria-label="Main navigation">
+      <nav className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between" aria-label="Main navigation">
+        
+        {/* Left Branding */}
+        <div ref={logoRef} className="opacity-0">
+          <a
+            href="#hero"
+            onClick={(e) => { e.preventDefault(); handleClick('hero') }}
+            className="flex items-center gap-3 font-editorial font-bold text-lg tracking-widest text-[#0A0A0A] hover:text-[#E55B4C] transition-colors"
+          >
+            <div className="w-7 h-7 rounded-full overflow-hidden border border-[#0A0A0A]">
+              <img
+                src={Logo}
+                alt="P"
+                className="w-full h-full object-cover grayscale"
+              />
+            </div>
+            <span className="hidden sm:inline font-bold">PRITOM MAJUMDER</span>
+            <span className="inline sm:hidden font-bold">PRITOM</span>
+          </a>
+        </div>
 
-        {/* Left Logo */}
-        <a
-          href="#hero"
-          onClick={(e) => { e.preventDefault(); handleClick('hero') }}
-          className="flex items-center"
-        >
-          <img
-            src={Logo}
-            alt="P Logo"
-            className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full shadow-md hover:scale-105 transition-transform"
-          />
-        </a>
-
-        {/* Desktop Menu + Dark Mode + Resume */}
-        <div className="hidden md:flex items-center gap-2">
-          <ul className="flex items-center gap-1" role="list">
-            {navLinks.map((link) => (
-              <li key={link.id}>
+        {/* Center Links */}
+        <div className="hidden lg:flex items-center gap-1 py-1 px-3 border border-[#D1CFCA] rounded-full bg-[#FAF9F5]">
+          <ul className="flex items-center" role="list">
+            {navLinks.map((link, idx) => (
+              <li key={link.id} className="flex items-center">
+                {idx > 0 && <span className="text-[#C0BEB9] text-xs px-1 select-none">/</span>}
                 <a
+                  ref={el => menuItemsRef.current[idx] = el}
                   href={`#${link.id}`}
                   onClick={(e) => { e.preventDefault(); handleClick(link.id) }}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  className={`px-3 py-1 font-editorial font-bold text-xs uppercase tracking-wider transition-colors duration-350 ${
                     activeSection === link.id
-                      ? 'text-accent bg-accent-muted'
-                      : 'text-content-secondary hover:text-content hover:bg-surface-elevated dark:hover:bg-surface-tertiary'
+                      ? 'text-[#E55B4C]'
+                      : 'text-[#0A0A0A] hover:text-[#E55B4C]'
                   }`}
                 >
                   {link.label}
@@ -81,79 +210,73 @@ export default function Navbar() {
               </li>
             ))}
           </ul>
+        </div>
 
-          {/* Dark Mode Toggle */}
-          {/* <button
-            onClick={toggleDark}
-            className="ml-3 p-2 rounded-lg text-content-secondary hover:text-accent hover:bg-accent-muted transition-all duration-200"
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {isDark ? <SunIcon className="w-4 h-4" /> : <MoonIcon className="w-4 h-4" />}
-          </button> */}
-
-          {/* Resume Button */}
+        {/* Right Details (Metadata) / Resume Button */}
+        <div className="hidden lg:flex items-center gap-6">
+          <div className="text-[10px] font-mono text-gray-500 tracking-wider">
+            SHAHRASTI, CHANDPUR, BD
+          </div>
           <a
+            ref={resumeRef}
             href={Cv}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-3 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-blue-500/30"
+            className="px-4 py-1.5 border border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FAF9F5] text-[#0A0A0A] font-editorial font-bold text-xs uppercase tracking-widest transition-all duration-350 opacity-0"
           >
             Resume
           </a>
         </div>
 
-        {/* Mobile Menu + Dark Mode */}
-        <div className="flex md:hidden items-center gap-2">
-          {/* <button
-            onClick={toggleDark}
-            className="p-2 rounded-lg text-content-secondary hover:text-accent transition-colors"
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {isDark ? <SunIcon className="w-4 h-4" /> : <MoonIcon className="w-4 h-4" />}
-          </button> */}
+        {/* Mobile Menu Button */}
+        <div className="flex lg:hidden items-center gap-3">
           <button
-            className="p-2 rounded-lg text-content-secondary hover:text-content transition-colors"
+            className="p-2 border border-[#0A0A0A] hover:bg-[#E55B4C] hover:text-white transition-colors text-[#0A0A0A]"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
           >
-            {mobileOpen ? <CloseIcon /> : <MenuIcon />}
+            {mobileOpen ? <CloseIcon className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile Menu Links + Resume */}
+      {/* Mobile Drawer Overlay */}
       {mobileOpen && (
-        <div className="md:hidden bg-surface/95 dark:bg-surface/95 backdrop-blur-xl border-t border-border" role="dialog" aria-label="Mobile navigation">
-          <ul className="px-6 py-4 flex flex-col gap-1" role="list">
-            {navLinks.map((link) => (
-              <li key={link.id}>
-                <a
-                  href={`#${link.id}`}
-                  onClick={(e) => { e.preventDefault(); handleClick(link.id) }}
-                  className={`block px-4 py-3 rounded-lg text-sm font-medium transition-all ${
-                    activeSection === link.id
-                      ? 'text-accent bg-accent-muted'
-                      : 'text-content-secondary hover:text-content hover:bg-surface-elevated dark:hover:bg-surface-tertiary'
-                  }`}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
+        <div className="lg:hidden fixed inset-x-0 top-[60px] h-[calc(100vh-60px)] bg-[#FAF9F5] bg-grain border-t border-[#D1CFCA] z-40 transition-all duration-300 animate-window-open" role="dialog" aria-label="Mobile navigation">
+          <div className="px-6 py-8 space-y-6 h-full flex flex-col">
+            <ul className="flex flex-col border border-[#D1CFCA] divide-y divide-[#D1CFCA]" role="list">
+              {navLinks.map((link) => (
+                <li key={link.id} className="w-full">
+                  <a
+                    href={`#${link.id}`}
+                    onClick={(e) => { e.preventDefault(); handleClick(link.id) }}
+                    className={`block w-full py-4 text-center font-editorial font-bold uppercase tracking-widest transition-all duration-300 ${
+                      activeSection === link.id
+                        ? 'text-white bg-[#E55B4C]'
+                        : 'text-[#0A0A0A] hover:text-[#E55B4C]'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
 
-            {/* Resume in Mobile Menu */}
-            <li>
+            <div className="mt-auto pt-6 border-t border-[#D1CFCA] flex flex-col gap-4">
+              <div className="text-center text-[10px] font-mono text-gray-500 tracking-wider">
+                SHAHRASTI, CHANDPUR, BD
+              </div>
               <a
                 href={Cv}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block px-4 py-3 rounded-lg text-sm font-medium text-content-secondary hover:text-content hover:bg-surface-elevated dark:hover:bg-surface-tertiary"
+                className="block w-full py-4 text-center font-editorial font-bold uppercase tracking-widest text-[#FAF9F5] bg-[#0A0A0A] hover:bg-[#E55B4C] transition-all duration-300"
               >
-                Resume
+                Download Resume
               </a>
-            </li>
-          </ul>
+            </div>
+          </div>
         </div>
       )}
     </header>

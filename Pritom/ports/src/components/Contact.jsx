@@ -1,11 +1,55 @@
-import { useState } from 'react'
-import { useInView } from '../hooks'
-import { SendIcon, MailIcon, MapPinIcon, GithubIcon, LinkedinIcon, FacebookIcon } from './Icons'
+import { useState, useEffect, useRef } from 'react'
+import pr from "../assets/Pr.jpeg"
+import gsap from 'gsap'
+import { 
+  FaEnvelope, FaPhoneAlt, FaMapMarkerAlt, 
+  FaGithub, FaLinkedinIn, FaInstagram, FaPaperPlane 
+} from 'react-icons/fa'
 
 export default function Contact() {
-  const [ref, isInView] = useInView()
   const [formData, setFormData] = useState({ name: '', email: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
+  
+  const sectionRef = useRef(null)
+  const circleRef = useRef(null)
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Entrance animations
+      gsap.fromTo('.contact-reveal',
+        { y: 50, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          ease: "power3.out",
+          stagger: 0.1,
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 75%",
+            toggleActions: "play none none none"
+          }
+        }
+      )
+
+      gsap.fromTo(circleRef.current,
+        { scale: 0, opacity: 0 },
+        {
+          scale: 1,
+          opacity: 1,
+          duration: 0.8,
+          ease: "back.out(1.8)",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 75%",
+            toggleActions: "play none none none"
+          }
+        }
+      )
+    }, sectionRef)
+
+    return () => ctx.revert()
+  }, [])
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
@@ -20,79 +64,118 @@ export default function Contact() {
     }, 3000)
   }
 
-  const socials = [
-  { icon: GithubIcon, href: 'https://github.com/rudro33', label: 'GitHub' },
-  { icon: LinkedinIcon, href: 'https://www.linkedin.com/in/pritom-majumder-7b4008314', label: 'LinkedIn' },
-  { icon: FacebookIcon, href: 'https://www.facebook.com/prite.mojomder', label: 'Facebook' },
-]
-
   return (
-    <section id="contact" className="py-24 md:py-32 px-6 bg-surface dark:bg-surface">
-      <div
-        ref={ref}
-        className={`max-w-4xl mx-auto transition-all duration-700 ${isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-      >
-        <div className="text-center">
-          <span className="text-accent font-mono text-sm tracking-wider uppercase">Contact</span>
-          <h2 className="mt-3 text-3xl md:text-4xl font-bold text-content tracking-tight text-balance">
-            Get In Touch
-          </h2>
-          <div className="mt-4 mx-auto w-16 h-0.5 bg-accent/40 rounded-full" aria-hidden="true" />
-          <p className="mt-6 text-content-secondary max-w-md mx-auto leading-relaxed">
-            Have a project in mind or just want to say hi? Feel free to reach out.
-          </p>
-        </div>
+    <section 
+      id="contact" 
+      ref={sectionRef}
+      className="relative py-24 md:py-36 px-6 md:px-12 bg-[#FAF9F5] text-[#0A0A0A] bg-grain border-t border-[#D1CFCA] overflow-hidden"
+    >
+      {/* Grid Lines */}
+      <div className="absolute inset-0 pointer-events-none hidden md:block" aria-hidden="true">
+        <div className="absolute left-[25%] top-0 bottom-0 w-[1px] bg-[#D1CFCA]" />
+        <div className="absolute left-[50%] top-0 bottom-0 w-[1px] bg-[#D1CFCA]" />
+        <div className="absolute left-[75%] top-0 bottom-0 w-[1px] bg-[#D1CFCA]" />
+      </div>
 
-        <div className="mt-14 grid md:grid-cols-5 gap-12">
-          {/* Info column */}
-          <div className="md:col-span-2 flex flex-col gap-6">
-            <a
-              href="mailto:hello@pritom.dev"
-              className="group flex items-center gap-4 p-4 rounded-xl border border-border hover:border-accent/30 bg-surface-secondary/50 dark:bg-surface-secondary/50 backdrop-blur-sm transition-all duration-300 hover:shadow-lg hover:shadow-accent/5"
-            >
-              <div className="p-2.5 rounded-lg bg-accent-muted text-accent group-hover:bg-accent group-hover:text-white transition-all">
-                <MailIcon className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xs text-content-tertiary">Email</div>
-                <div className="text-sm text-content font-medium">pritommajumder67@gmai.com</div>
-              </div>
-            </a>
+      <div className="max-w-7xl mx-auto relative z-10">
+        
+        {/* Coral circle overlapping grid lines */}
+        <div 
+          ref={circleRef}
+          className="grid-circle absolute left-[50%] top-[40%] hidden md:block"
+          aria-hidden="true"
+        />
 
-            <div className="flex items-center gap-4 p-4 rounded-xl border border-border bg-surface-secondary/50 dark:bg-surface-secondary/50 backdrop-blur-sm">
-              <div className="p-2.5 rounded-lg bg-accent-muted text-accent">
-                <MapPinIcon className="w-5 h-5" />
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-0 items-start">
+          
+          {/* Left Column (Span 7) - Heading, details, and form */}
+          <div className="md:col-span-7 md:pr-16">
+            
+            <span className="text-[10px] font-mono tracking-widest text-[#E55B4C] font-bold block mb-4 uppercase contact-reveal">
+              07 / CONNECT
+            </span>
+            <h2 className="text-5xl sm:text-6xl font-editorial font-bold tracking-tight text-[#0A0A0A] uppercase mb-10 contact-reveal">
+              CONTACT US
+            </h2>
+
+            {/* Direct Information Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-12 pb-8 border-b border-[#D1CFCA] contact-reveal">
+              
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 text-xs font-mono text-gray-500">
+                  <FaPhoneAlt className="text-[#E55B4C]" />
+                  <span>PHONE / INQUIRY</span>
+                </div>
+                <p className="text-sm font-editorial font-bold uppercase tracking-wider text-[#0A0A0A]">
+                  +8801710509596
+                </p>
               </div>
-              <div>
-                <div className="text-xs text-content-tertiary">Location</div>
-                <div className="text-sm text-content font-medium">Cumilla, Bangladesh</div>
+
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 text-xs font-mono text-gray-500">
+                  <FaEnvelope className="text-[#E55B4C]" />
+                  <span>EMAIL ADDRESS</span>
+                </div>
+                <p className="text-sm font-editorial font-bold uppercase tracking-wider text-[#0A0A0A] lowercase break-all">
+                  pritommajumder67@gmail.com
+                </p>
               </div>
+
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 text-xs font-mono text-gray-500">
+                  <FaMapMarkerAlt className="text-[#E55B4C]" />
+                  <span>LOCATION / WORK</span>
+                </div>
+                <p className="text-sm font-editorial font-bold uppercase tracking-wider text-[#0A0A0A]">
+                  Shahrasti, Chandpur, BD
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 text-xs font-mono text-gray-500">
+                  <span>SOCIAL CHANNELS</span>
+                </div>
+                
+                {/* Social icons row */}
+                <div className="flex items-center gap-3 pt-1">
+                  <a 
+                    href="https://github.com/rudro33" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="w-7 h-7 rounded-full border border-[#D1CFCA] hover:border-[#E55B4C] flex items-center justify-center text-gray-500 hover:text-[#E55B4C] transition-colors"
+                    aria-label="GitHub"
+                  >
+                    <FaGithub className="w-3.5 h-3.5" />
+                  </a>
+                  <a 
+                    href="https://www.linkedin.com/in/pritom-majumder-7b4008314" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="w-7 h-7 rounded-full border border-[#D1CFCA] hover:border-[#E55B4C] flex items-center justify-center text-gray-500 hover:text-[#E55B4C] transition-colors"
+                    aria-label="LinkedIn"
+                  >
+                    <FaLinkedinIn className="w-3.5 h-3.5" />
+                  </a>
+                  <a 
+                    href="https://www.instagram.com/_itzrudro_/" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="w-7 h-7 rounded-full border border-[#D1CFCA] hover:border-[#E55B4C] flex items-center justify-center text-gray-500 hover:text-[#E55B4C] transition-colors"
+                    aria-label="Instagram"
+                  >
+                    <FaInstagram className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+
             </div>
 
-            {/* Social icons with hover glow */}
-            <div className="flex items-center justify-center md:justify-start gap-3 mt-2">
-              {socials.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group relative p-3 rounded-xl text-content-tertiary hover:text-accent transition-all duration-300"
-                  aria-label={social.label}
-                >
-                  <div className="absolute inset-0 rounded-xl bg-accent/0 group-hover:bg-accent-muted group-hover:shadow-lg group-hover:shadow-accent/20 transition-all duration-300" aria-hidden="true" />
-                  <social.icon className="w-5 h-5 relative z-10" />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Form column */}
-          <div className="md:col-span-3">
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-              <div className="grid sm:grid-cols-2 gap-5">
-                <div>
-                  <label htmlFor="name" className="block text-sm text-content-secondary mb-2 font-medium">Name</label>
+            {/* Message form */}
+            <form onSubmit={handleSubmit} className="space-y-6 contact-reveal">
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label htmlFor="name" className="block text-[10px] font-mono uppercase text-gray-400 font-bold">NAME / SENDER</label>
                   <input
                     type="text"
                     id="name"
@@ -100,12 +183,12 @@ export default function Contact() {
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    placeholder="Your name"
-                    className="w-full px-4 py-3 rounded-xl bg-surface-secondary dark:bg-surface-secondary border border-border text-content text-sm placeholder:text-content-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
+                    placeholder="Enter your name"
+                    className="w-full px-4 py-3 bg-[#FAF9F5] border border-[#D1CFCA] text-[#0A0A0A] text-sm focus:outline-none focus:border-[#0A0A0A] transition-colors font-sans"
                   />
                 </div>
-                <div>
-                  <label htmlFor="email" className="block text-sm text-content-secondary mb-2 font-medium">Email</label>
+                <div className="space-y-2">
+                  <label htmlFor="email" className="block text-[10px] font-mono uppercase text-gray-400 font-bold">EMAIL ADDRESS</label>
                   <input
                     type="email"
                     id="email"
@@ -113,45 +196,78 @@ export default function Contact() {
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    placeholder="your@email.com"
-                    className="w-full px-4 py-3 rounded-xl bg-surface-secondary dark:bg-surface-secondary border border-border text-content text-sm placeholder:text-content-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
+                    placeholder="Enter your email"
+                    className="w-full px-4 py-3 bg-[#FAF9F5] border border-[#D1CFCA] text-[#0A0A0A] text-sm focus:outline-none focus:border-[#0A0A0A] transition-colors font-sans"
                   />
                 </div>
               </div>
-              <div>
-                <label htmlFor="message" className="block text-sm text-content-secondary mb-2 font-medium">Message</label>
+
+              <div className="space-y-2">
+                <label htmlFor="message" className="block text-[10px] font-mono uppercase text-gray-400 font-bold">MESSAGE DETAILS</label>
                 <textarea
                   id="message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
                   required
-                  rows={5}
-                  placeholder="Tell me about your project..."
-                  className="w-full px-4 py-3 rounded-xl bg-surface-secondary dark:bg-surface-secondary border border-border text-content text-sm placeholder:text-content-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors resize-none"
+                  rows={4}
+                  placeholder="Describe your project, ideas, or questions..."
+                  className="w-full px-4 py-3 bg-[#FAF9F5] border border-[#D1CFCA] text-[#0A0A0A] text-sm focus:outline-none focus:border-[#0A0A0A] transition-colors resize-none font-sans"
                 />
               </div>
+
               <button
                 type="submit"
                 disabled={submitted}
-                className={`flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-sm transition-all duration-300 ${
+                className={`w-full py-4 text-xs font-editorial font-bold uppercase tracking-widest transition-all duration-300 flex items-center justify-center gap-2 border ${
                   submitted
-                    ? 'bg-emerald-500 text-white cursor-default shadow-lg shadow-emerald-500/20'
-                    : 'bg-accent text-white hover:bg-accent-hover shadow-lg shadow-accent/25 hover:shadow-accent/40 hover:-translate-y-0.5'
+                    ? 'bg-emerald-600 border-emerald-600 text-[#FAF9F5] cursor-default'
+                    : 'bg-[#0A0A0A] border-[#0A0A0A] text-[#FAF9F5] hover:bg-[#E55B4C] hover:border-[#E55B4C]'
                 }`}
               >
                 {submitted ? (
-                  'Message Sent!'
+                  'MESSAGE TRANSMITTED'
                 ) : (
                   <>
-                    Send Message
-                    <SendIcon className="w-4 h-4" />
+                    SEND MESSAGE
+                    <FaPaperPlane className="w-3 h-3" />
                   </>
                 )}
               </button>
+
             </form>
+
           </div>
+
+          {/* Right Column (Span 5) - B&W Portrait / Creative Banner */}
+          <div className="md:col-span-5 md:pl-16 border-t md:border-t-0 md:border-l border-[#D1CFCA] pt-12 md:pt-0 flex flex-col items-center md:items-end justify-center relative">
+            
+            {/* Overlay signature script text */}
+            <div className="signature-overlay absolute top-[12%] right-[10%] select-none text-4xl text-[#E55B4C] font-script">
+              Get in Touch
+            </div>
+
+            <div className="w-full max-w-[280px] md:max-w-[320px] contact-reveal">
+              <div className="border border-[#0A0A0A] p-2 bg-[#FAF9F5]">
+                <div className="aspect-[4/5] overflow-hidden bg-[#FAF9F5] border border-[#D1CFCA] relative editorial-image-container">
+                  <img 
+                    src={pr} 
+                    alt="Pritom Majumder"
+                    className="w-full h-full object-cover filter grayscale editorial-image"
+                  />
+                  <div className="absolute inset-0 pointer-events-none mix-blend-overlay bg-grain opacity-30" />
+                </div>
+              </div>
+              <div className="mt-4 flex justify-between items-center text-[10px] font-mono text-gray-500">
+                <span>© 2026 PRITOM</span>
+                <span>AVAILABILITY: OPEN TO OFFERS</span>
+              </div>
+            </div>
+
+          </div>
+
         </div>
+
       </div>
     </section>
   )

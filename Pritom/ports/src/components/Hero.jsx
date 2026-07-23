@@ -1,133 +1,236 @@
-import { useState, useEffect } from 'react'
-import { useInView } from '../hooks'
-import { ArrowDownIcon, GithubIcon, LinkedinIcon, FacebookIcon } from './Icons'
-import pr from "../assets/Pr.jpeg"
+import { useEffect, useRef } from 'react'
+import pr from "../assets/Pr.png"
+import Cv from "../assets/Pritom_Cv.pdf"
+import gsap from 'gsap'
+import { FaGithub, FaLinkedinIn, FaInstagram, FaArrowDown } from 'react-icons/fa'
 
 export default function Hero() {
-  const [ref, isInView] = useInView()
-  const [subtitle, setSubtitle] = useState('Computer Science Student')
+  const sectionRef = useRef(null)
+  const circleRef = useRef(null)
+  const imageRef = useRef(null)
 
   useEffect(() => {
-    const titles = [
-      'Computer Science Student',
-      'Frontend Developer',
-      'Application Coordinator at CPI High Tech Club',
-      'Graphics Designer'
-    ]
-    let index = 0
-    const interval = setInterval(() => {
-      index = (index + 1) % titles.length
-      setSubtitle(titles[index])
-    }, 3000) // প্রতি 3 সেকেন্ডে switch হবে
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ delay: 0.1 })
 
-    return () => clearInterval(interval)
+      // Animate gridlines (expand from 0 size)
+      tl.fromTo('.hero-gridline-v',
+        { scaleY: 0 },
+        { scaleY: 1, duration: 1.2, ease: "power4.inOut", transformOrigin: "top center", stagger: 0.2 }
+      )
+      .fromTo('.hero-gridline-h',
+        { scaleX: 0 },
+        { scaleX: 1, duration: 1.2, ease: "power4.inOut", transformOrigin: "left center", stagger: 0.2 },
+        "-=1.0"
+      )
+
+      // Animate text reveal
+      tl.fromTo('.reveal-text',
+        { y: '100%', opacity: 0 },
+        { y: '0%', opacity: 1, duration: 1, ease: "power4.out", stagger: 0.05 },
+        "-=0.6"
+      )
+
+      // Signature overlay cursive text fade in
+      tl.fromTo('.signature-fade',
+        { scale: 0.7, opacity: 0, rotate: -20 },
+        { scale: 1, opacity: 1, rotate: -8, duration: 1.2, ease: "back.out(1.5)" },
+        "-=0.8"
+      )
+
+      // Coral red dot scale in
+      tl.fromTo(circleRef.current,
+        { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(1.8)" },
+        "-=0.8"
+      )
+
+      // Profile photo reveal (sliding up/scaling)
+      tl.fromTo(imageRef.current,
+        { scale: 1.15 },
+        { scale: 1, duration: 1.4, ease: "power3.out" },
+        "-=1.2"
+      )
+      tl.fromTo('.image-container-reveal',
+        { clipPath: 'inset(100% 0 0 0)' },
+        { clipPath: 'inset(0% 0 0 0)', duration: 1.2, ease: "power4.inOut" },
+        "-=1.4"
+      )
+
+      // Details fade-in
+      tl.fromTo('.details-reveal',
+        { opacity: 0, y: 15 },
+        { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.08 },
+        "-=0.6"
+      )
+    }, sectionRef)
+
+    return () => ctx.revert()
   }, [])
 
   return (
-    <section
-      id="hero"
-      ref={ref}
-      className="relative min-h-screen flex items-center justify-center px-6 overflow-hidden bg-gradient-to-b from-surface via-surface-secondary to-surface dark:from-surface dark:via-surface-secondary dark:to-surface"
+    <section 
+      id="hero" 
+      ref={sectionRef}
+      className="relative min-h-screen bg-[#FAF9F5] text-[#0A0A0A] bg-grain pt-24 md:pt-32 flex flex-col justify-between overflow-hidden"
     >
-      {/* Background glow orbs */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-accent/5 blur-[120px] animate-pulse-glow pointer-events-none" aria-hidden="true" />
-      <div className="absolute bottom-1/4 right-1/4 w-[300px] h-[300px] rounded-full bg-blue-600/5 blur-[100px] animate-pulse-glow pointer-events-none" style={{ animationDelay: '1.5s' }} aria-hidden="true" />
-      <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-accent/20 to-transparent" aria-hidden="true" />
-
-      <div className={`relative flex flex-col items-center text-center transition-all duration-1000 ${isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-
-        {/* Profile photo with blue glow */}
-        <div className="relative mb-8 animate-float">
-          <div className="absolute inset-0 rounded-full bg-accent/30 blur-2xl scale-110" aria-hidden="true" />
-          <div className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden border-2 border-accent/40 shadow-lg shadow-accent/20">
-            <img
-              src={pr}
-              alt="Pritom Majumder"
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                e.target.style.display = 'none'
-                e.target.parentElement.classList.add('bg-gradient-to-br', 'from-accent/20', 'to-surface-elevated', 'flex', 'items-center', 'justify-center')
-                const span = document.createElement('span')
-                span.textContent = 'PM'
-                span.className = 'text-4xl font-bold text-accent'
-                e.target.parentElement.appendChild(span)
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Name and title */}
-        <h1
-          className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight leading-tight text-balance text-content"
-          style={{ fontFamily: "'Courier New', Courier, monospace" }}
-        >
-          Pritom{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-blue-400">
-            Majumder
-          </span>
-        </h1>
-
-        {/* Animated subtitle */}
-        <p className="mt-4 text-lg sm:text-xl md:text-2xl font-light text-content-secondary tracking-wide transition-all duration-500">
-          {subtitle}
-        </p>
-
-        <p className="mt-5 text-base text-content-tertiary max-w-lg mx-auto leading-relaxed text-pretty">
-          Passionate about creating beautiful, responsive, and user-friendly web experiences with clean code and modern technologies.
-        </p>
-
-        {/* CTA buttons */}
-        <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a
-            href="#projects"
-            onClick={(e) => { e.preventDefault(); document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' }) }}
-            className="px-8 py-3.5 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-accent-hover transition-all duration-200 shadow-lg shadow-accent/25 hover:shadow-accent/40 hover:-translate-y-0.5"
-          >
-            View My Work
-          </a>
-          <a
-            href="#contact"
-            onClick={(e) => { e.preventDefault(); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }) }}
-            className="px-8 py-3.5 rounded-xl font-medium text-sm border border-border text-content hover:border-accent/40 hover:bg-accent-muted transition-all duration-200 bg-surface-secondary/50 backdrop-blur-sm"
-          >
-            Get In Touch
-          </a>
-        </div>
-
-        {/* Social links */}
-        <div className="mt-10 flex items-center justify-center gap-4">
-          {[
-            { icon: GithubIcon, href: 'https://github.com/rudro33', label: 'GitHub' },
-            { icon: LinkedinIcon, href: 'https://www.linkedin.com/in/pritom-majumder-7b4008314', label: 'LinkedIn' },
-            { icon: FacebookIcon, href: 'https://www.facebook.com/prite.mojomder', label: 'Facebook' },
-          ].map((social) => (
-            <a
-              key={social.label}
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative p-3 rounded-xl text-content-tertiary hover:text-accent transition-all duration-300"
-              aria-label={social.label}
-            >
-              <div className="absolute inset-0 rounded-xl bg-accent/0 group-hover:bg-accent-muted group-hover:shadow-lg group-hover:shadow-accent/10 transition-all duration-300" aria-hidden="true" />
-              <social.icon className="w-5 h-5 relative z-10" />
-            </a>
-          ))}
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
-          <a
-            href="#skills"
-            onClick={(e) => { e.preventDefault(); document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' }) }}
-            className="flex flex-col items-center gap-2 text-content-tertiary hover:text-accent transition-colors"
-            aria-label="Scroll to Skills section"
-          >
-            <span className="text-xs font-mono uppercase tracking-widest">Scroll</span>
-            <ArrowDownIcon className="w-4 h-4 animate-bounce" />
-          </a>
-        </div>
+      {/* Editorial Grid Lines */}
+      <div className="absolute inset-0 pointer-events-none hidden md:block" aria-hidden="true">
+        {/* Vertical Lines */}
+        <div className="hero-gridline-v absolute left-[25%] top-0 bottom-0 w-[1px] bg-[#D1CFCA] origin-top" />
+        <div className="hero-gridline-v absolute left-[50%] top-0 bottom-0 w-[1px] bg-[#D1CFCA] origin-top" />
+        <div className="hero-gridline-v absolute left-[75%] top-0 bottom-0 w-[1px] bg-[#D1CFCA] origin-top" />
+        
+        {/* Horizontal Lines */}
+        <div className="hero-gridline-h absolute top-[110px] left-0 right-0 h-[1px] bg-[#D1CFCA] origin-left" />
+        <div className="hero-gridline-h absolute bottom-[90px] left-0 right-0 h-[1px] bg-[#D1CFCA] origin-left" />
       </div>
+
+      <div className="max-w-7xl mx-auto w-full px-6 md:px-12 flex-grow flex flex-col justify-center relative z-10 py-10 md:py-16">
+        
+        {/* Upper Metadata Tag Row */}
+        <div className="flex justify-between items-center w-full mb-8 pb-3 border-b border-[#D1CFCA] md:border-none">
+          <span className="text-[10px] font-mono tracking-widest text-[#E55B4C] font-bold">
+            EST. 2022 / PORTFOLIO
+          </span>
+          <span className="text-[10px] font-mono tracking-widest text-gray-500">
+            SCROLL DOWN FOR WORK
+          </span>
+        </div>
+
+        {/* Main Grid Content */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-0 items-center relative">
+          
+          {/* Coral Circle Overlap on Grid Intersection (Middle vertical, top horizontal) */}
+          <div 
+            ref={circleRef}
+            className="grid-circle absolute left-[50%] top-[40%] hidden md:block"
+            aria-hidden="true"
+          />
+
+          {/* Left Column (Span 6) - Profile Info & Large Typography */}
+          <div className="md:col-span-6 md:pr-12 relative">
+            
+            {/* Cursive overlay */}
+            <div className="signature-overlay signature-fade absolute -top-12 left-10 md:left-24 text-shadow-sm">
+              Creative
+            </div>
+
+            <div className="mb-4 text-[10px] font-mono tracking-[0.25em] text-gray-500 uppercase details-reveal">
+              Frontend Developer & Graphic Designer
+            </div>
+
+            <div className="reveal-container mb-6">
+              <h1 className="text-6xl sm:text-7xl lg:text-[80px] font-editorial font-bold leading-[0.95] uppercase tracking-tighter text-[#0A0A0A]">
+                <span className="block overflow-hidden h-fit py-1">
+                  <span className="reveal-text block">PRITOM</span>
+                </span>
+                <span className="block overflow-hidden h-fit py-1">
+                  <span className="reveal-text block text-[#E55B4C]">MAJUMDER</span>
+                </span>
+              </h1>
+            </div>
+
+            <p className="text-sm md:text-base text-gray-600 max-w-md leading-relaxed font-sans font-light mb-8 details-reveal">
+              I specialize in bridging the gap between design concepts and frontend technical architectures. Building high-performance, responsive web interfaces with premium animations and robust logic.
+            </p>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-wrap gap-4 items-center details-reveal">
+              <a 
+                href="#projects"
+                className="px-6 py-3 bg-[#0A0A0A] hover:bg-[#E55B4C] hover:text-[#FAF9F5] text-[#FAF9F5] font-editorial font-bold text-xs uppercase tracking-widest transition-colors duration-300 flex items-center gap-2 group border border-[#0A0A0A] hover:border-[#E55B4C]"
+              >
+                Explore Projects
+                <FaArrowDown className="group-hover:translate-y-1 transition-transform" />
+              </a>
+              <a 
+                href={Cv}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-6 py-3 border border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FAF9F5] text-[#0A0A0A] font-editorial font-bold text-xs uppercase tracking-widest transition-colors duration-300"
+              >
+                Download Resume
+              </a>
+            </div>
+
+            {/* Social connections */}
+            <div className="flex items-center gap-4 mt-8 details-reveal">
+              <a 
+                href="https://github.com/rudro33" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="w-8 h-8 rounded-full border border-[#D1CFCA] hover:border-[#E55B4C] flex items-center justify-center text-gray-500 hover:text-[#E55B4C] transition-colors"
+                aria-label="GitHub"
+              >
+                <FaGithub className="w-4 h-4" />
+              </a>
+              <a 
+                href="https://www.linkedin.com/in/pritom-majumder-7b4008314" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="w-8 h-8 rounded-full border border-[#D1CFCA] hover:border-[#E55B4C] flex items-center justify-center text-gray-500 hover:text-[#E55B4C] transition-colors"
+                aria-label="LinkedIn"
+              >
+                <FaLinkedinIn className="w-4 h-4" />
+              </a>
+              <a 
+                href="https://www.instagram.com/_itzrudro_/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="w-8 h-8 rounded-full border border-[#D1CFCA] hover:border-[#E55B4C] flex items-center justify-center text-gray-500 hover:text-[#E55B4C] transition-colors"
+                aria-label="Instagram"
+              >
+                <FaInstagram className="w-4 h-4" />
+              </a>
+            </div>
+
+          </div>
+
+          {/* Right Column (Span 6) - B&W Editorial Profile Image Frame */}
+          <div className="md:col-span-6 md:pl-12 flex justify-center md:justify-end">
+            <div className="w-full max-w-[320px] md:max-w-[360px]">
+              
+              {/* Image Border Box */}
+              <div className="image-container-reveal border border-[#0A0A0A] p-2 bg-[#FAF9F5] relative overflow-hidden" style={{ clipPath: 'inset(100% 0 0 0)' }}>
+                
+                {/* Secondary cursive font in B&W frame */}
+                <div className="absolute bottom-4 right-4 signature-overlay text-3xl opacity-75 select-none font-script">
+                  rudro
+                </div>
+
+                <div className="aspect-[4/5] overflow-hidden bg-[#FAF9F5] border border-[#D1CFCA] relative">
+                  <img 
+                    ref={imageRef}
+                    src={pr} 
+                    alt="Pritom Majumder"
+                    className="w-full h-full object-cover filter grayscale hover:grayscale-0 transition-all duration-700 scale-110"
+                  />
+                  {/* Subtle paper canvas texture cover */}
+                  <div className="absolute inset-0 pointer-events-none mix-blend-overlay bg-grain opacity-30" />
+                </div>
+              </div>
+
+              {/* Grid Metadata Footer under Profile */}
+              <div className="mt-4 flex justify-between items-center text-[10px] font-mono text-gray-500 uppercase details-reveal">
+                <span>LOCATION: BANGLADESH</span>
+                <span>CODE: MERN + GSAP</span>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* Hero bottom metadata bar */}
+      <div className="max-w-7xl mx-auto w-full px-6 md:px-12 py-4 border-t border-[#D1CFCA] flex justify-between items-center text-[10px] font-mono text-gray-500 tracking-wider">
+        <span>© 2026 PRITOM MAJUMDER</span>
+        <span>PHONE: +8801710509596</span>
+        <span>EMAIL: PRITOMMAJUMDER67@GMAIL.COM</span>
+      </div>
+
     </section>
   )
 }

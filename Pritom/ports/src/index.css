@@ -2,38 +2,195 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@layer base {
+  :root {
+    --color-canvas: #FAF9F5;      /* Warm gallery/paper off-white */
+    --color-foreground: #0A0A0A;  /* Deep charcoal off-black */
+    --color-accent: #E55B4C;      /* Editorial coral red */
+    --color-border: #D1CFCA;      /* Thin warm gray grid line */
+    --color-border-dark: #0A0A0A; /* Heavy black grid line */
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: initial; /* Lenis handles smooth scrolling */
+    background-color: var(--color-canvas);
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    color: var(--color-foreground);
+    background-color: var(--color-canvas);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  /* Selection highlight */
+  ::selection {
+    background-color: rgba(229, 91, 76, 0.2);
+    color: var(--color-foreground);
+  }
+
+  /* Custom Minimalist Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-canvas);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-foreground);
+  }
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
-}
+@layer utilities {
+  .font-editorial {
+    font-family: 'Oswald', sans-serif;
+  }
 
-body {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
+  .font-script {
+    font-family: 'Italianno', cursive;
+  }
 
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #050510;
-}
-::-webkit-scrollbar-thumb {
-  background: #1a1a36;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #3b82f6;
-}
+  /* Thin grid line styling */
+  .editorial-border {
+    border: 1px solid var(--color-border);
+  }
+  .editorial-border-t {
+    border-top: 1px solid var(--color-border);
+  }
+  .editorial-border-b {
+    border-bottom: 1px solid var(--color-border);
+  }
+  .editorial-border-l {
+    border-left: 1px solid var(--color-border);
+  }
+  .editorial-border-r {
+    border-right: 1px solid var(--color-border);
+  }
 
-::selection {
-  background-color: rgba(59, 130, 246, 0.3);
-  color: #e2e8f0;
+  .editorial-border-dark {
+    border: 1px solid var(--color-border-dark);
+  }
+  .editorial-border-dark-b {
+    border-bottom: 1px solid var(--color-border-dark);
+  }
+  .editorial-border-dark-t {
+    border-top: 1px solid var(--color-border-dark);
+  }
+  .editorial-border-dark-r {
+    border-right: 1px solid var(--color-border-dark);
+  }
+
+  /* Grayscale Image Treatment */
+  .editorial-image-container {
+    overflow: hidden;
+    position: relative;
+  }
+
+  .editorial-image {
+    filter: grayscale(100%);
+    transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1), filter 0.8s ease;
+  }
+
+  .editorial-image-container:hover .editorial-image {
+    filter: grayscale(0%);
+    transform: scale(1.04);
+  }
+
+  /* Coral signature handwriting overlay */
+  .signature-overlay {
+    font-family: 'Italianno', cursive;
+    color: var(--color-accent);
+    font-size: 4.5rem;
+    line-height: 1;
+    transform: rotate(-8deg);
+    pointer-events: none;
+    user-select: none;
+    z-index: 10;
+  }
+
+  /* Red Circle Overlays overlapping gridlines */
+  .grid-circle {
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: var(--color-accent);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  /* Custom Liquid Cursor (Warm coral and black) */
+  .custom-cursor {
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid var(--color-foreground);
+    border-radius: 50%;
+    position: fixed;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .custom-cursor-dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--color-accent);
+    border-radius: 50%;
+    position: fixed;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Active states for cursor hover */
+  .cursor-hover .custom-cursor {
+    width: 48px;
+    height: 48px;
+    background-color: rgba(229, 91, 76, 0.08);
+    border-color: var(--color-accent);
+  }
+
+  .cursor-hover .custom-cursor-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--color-foreground);
+  }
+
+  /* Scroll Progress Indicator (scrubbed ScrollTrigger animation) */
+  .scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background-color: var(--color-accent);
+    transform-origin: 0% 50%;
+    transform: scaleX(0);
+    z-index: 1000;
+  }
+
+  /* Paper grain overlay for vintage look */
+  .bg-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+
+  /* Smooth Reveal Container */
+  .reveal-container {
+    overflow: hidden;
+    position: relative;
+    display: block;
+  }
 }

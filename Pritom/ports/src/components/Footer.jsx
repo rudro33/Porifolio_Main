@@ -1,8 +1,9 @@
-import { GithubIcon, LinkedinIcon, FacebookIcon } from './Icons'
 import Logo from '../assets/letter-p.png'
+import { FaGithub, FaLinkedinIn, FaInstagram } from 'react-icons/fa'
 
 const footerLinks = [
   { label: 'Home', id: 'hero' },
+  { label: 'About', id: 'about' },
   { label: 'Skills', id: 'skills' },
   { label: 'Education', id: 'education' },
   { label: 'Projects', id: 'projects' },
@@ -10,9 +11,9 @@ const footerLinks = [
 ]
 
 const socialLinks = [
-  { icon: GithubIcon, href: 'https://github.com/rudro33', label: 'GitHub' },
-  { icon: LinkedinIcon, href: 'https://www.linkedin.com/in/pritom-majumder-7b4008314', label: 'LinkedIn' },
-  { icon: FacebookIcon, href: 'https://www.facebook.com/prite.mojomder', label: 'Facebook' },
+  { icon: FaGithub, href: 'https://github.com/rudro33', label: 'GitHub' },
+  { icon: FaLinkedinIn, href: 'https://www.linkedin.com/in/pritom-majumder-7b4008314', label: 'LinkedIn' },
+  { icon: FaInstagram, href: 'https://www.instagram.com/_itzrudro_/', label: 'Instagram' },
 ]
 
 export default function Footer() {
@@ -21,66 +22,83 @@ export default function Footer() {
   }
 
   return (
-    <footer className="border-t border-border py-12 px-6 bg-surface-secondary dark:bg-surface-secondary" role="contentinfo">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-          <a
-  href="#hero"
-  onClick={(e) => { e.preventDefault(); handleClick('hero') }}
-  className="flex items-center gap-3 text-lg font-bold text-content tracking-tight hover:text-accent transition-colors"
->
-  <img
-    src={Logo}
-    alt="P Logo"
-    className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full shadow-md hover:scale-105 transition-transform"
-  />
+    <footer className="border-t border-[#D1CFCA] py-16 px-6 md:px-12 bg-[#FAF9F5] bg-grain relative overflow-hidden text-[#0A0A0A]" role="contentinfo">
+      
+      {/* Grid Lines */}
+      <div className="absolute inset-0 pointer-events-none hidden md:block" aria-hidden="true">
+        <div className="absolute left-[25%] top-0 bottom-0 w-[1px] bg-[#D1CFCA]" />
+        <div className="absolute left-[50%] top-0 bottom-0 w-[1px] bg-[#D1CFCA]" />
+        <div className="absolute left-[75%] top-0 bottom-0 w-[1px] bg-[#D1CFCA]" />
+      </div>
 
-  <span className="text-xl font-extrabold tracking-tight">
-    Pritom{' '}
-    <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-blue-400">
-      Majumder
-    </span>
-  </span>
-</a>
-
-          <nav aria-label="Footer navigation">
-            <ul className="flex items-center gap-6 flex-wrap justify-center" role="list">
-              {footerLinks.map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={`#${link.id}`}
-                    onClick={(e) => { e.preventDefault(); handleClick(link.id) }}
-                    className="text-base text-content-tertiary hover:text-accent transition-colors"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            {socialLinks.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative p-2 rounded-lg text-content-tertiary hover:text-accent transition-all duration-300"
-                aria-label={social.label}
-              >
-                <div className="absolute inset-0 rounded-lg bg-accent/0 group-hover:bg-accent-muted group-hover:shadow-md group-hover:shadow-accent/10 transition-all duration-300" aria-hidden="true" />
-                <social.icon className="w-5 h-5 relative z-10" />
-              </a>
-            ))}
+      <div className="max-w-7xl mx-auto relative z-10">
+        
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-0 items-center border-b border-[#D1CFCA] pb-12">
+          
+          {/* Logo and Branding (Span 4) */}
+          <div className="md:col-span-4 flex items-center gap-4">
+            <a
+              href="#hero"
+              onClick={(e) => { e.preventDefault(); handleClick('hero') }}
+              className="flex items-center gap-3 font-editorial font-bold text-base tracking-widest text-[#0A0A0A] hover:text-[#E55B4C] transition-colors group"
+            >
+              <div className="w-8 h-8 rounded-full overflow-hidden border border-[#0A0A0A] bg-[#FAF9F5]">
+                <img
+                  src={Logo}
+                  alt="P"
+                  className="w-full h-full object-cover grayscale"
+                />
+              </div>
+              <span className="font-bold">PRITOM MAJUMDER</span>
+            </a>
           </div>
+
+          {/* Navigation Links (Span 5) */}
+          <div className="md:col-span-5 flex justify-start md:justify-center">
+            <nav aria-label="Footer navigation">
+              <ul className="flex items-center gap-4 sm:gap-6 flex-wrap" role="list">
+                {footerLinks.map((link) => (
+                  <li key={link.id}>
+                    <a
+                      href={`#${link.id}`}
+                      onClick={(e) => { e.preventDefault(); handleClick(link.id) }}
+                      className="text-xs font-editorial font-bold uppercase tracking-wider text-[#0A0A0A] hover:text-[#E55B4C] transition-colors relative py-1"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+
+          {/* Social Icons (Span 3) */}
+          <div className="md:col-span-3 flex justify-start md:justify-end gap-3">
+            {socialLinks.map((social) => {
+              const Icon = social.icon
+              return (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-full border border-[#D1CFCA] hover:border-[#E55B4C] flex items-center justify-center text-gray-500 hover:text-[#E55B4C] transition-colors"
+                  aria-label={social.label}
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              )
+            })}
+          </div>
+
         </div>
 
-        <div className="mt-8 pt-8 border-t border-border text-center">
-          <p className="text-sm text-content-tertiary">
-            Designed and built by @Pritom Majumder. All rights reserved.
-          </p>
+        {/* Bottom copyright line */}
+        <div className="mt-8 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 text-[10px] font-mono text-gray-500 uppercase tracking-widest">
+          <p>DESIGNED & DEVELOPED BY PRITOM MAJUMDER</p>
+          <p>© 2026 ALL RIGHTS RESERVED</p>
         </div>
+
       </div>
     </footer>
   )
